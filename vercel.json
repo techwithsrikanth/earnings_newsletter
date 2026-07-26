@@ -1,0 +1,16 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/earnings",
+      "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/cron/subscription-reports",
+      "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/daily-digest",
+      "schedule": "30 22 * * *"
+    }
+  ]
+}

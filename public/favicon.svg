@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EarningsLetter">
+  <rect width="64" height="64" rx="14" fill="#071013"/>
+  <rect x="6" y="6" width="52" height="52" rx="11" fill="none" stroke="#7ee4c4" stroke-width="3"/>
+  <path d="M18 20h22v6H25v6h13v6H25v7h16v6H18V20Z" fill="#ffffff"/>
+  <path d="M43 20h7v25h10v6H43V20Z" fill="#7ee4c4" transform="translate(-3 0)"/>
+</svg>
