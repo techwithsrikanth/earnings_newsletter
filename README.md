@@ -7,6 +7,7 @@ EarningsLetter is a production-ready Next.js SaaS for AI-generated earnings news
 ### 1. Welcome Email
 
 Sent immediately after signup.
+<img width="1497" height="662" alt="image" src="https://github.com/user-attachments/assets/7155ba97-215d-4828-a217-63268a4cd238" />
 
 ```text
 You are subscribed to EarningsLetter.
@@ -77,6 +78,11 @@ Opportunities: iPhone cycle; Services compounding; India growth; buybacks
 Source links
 Investor Relations | Earnings release | SEC filing | Webcast/transcript
 ```
+
+<img width="921" height="717" alt="newsletter-2" src="https://github.com/user-attachments/assets/7cca3fcf-864a-43d1-a25b-812b29e71e27" />
+<img width="896" height="741" alt="newssletter-3" src="https://github.com/user-attachments/assets/d5550feb-aef6-413b-b2d9-0fcfb60705f1" />
+<img width="877" height="700" alt="newsletter-4" src="https://github.com/user-attachments/assets/4e017e49-029a-44ba-89e7-e45a530bcd07" />
+<img width="917" height="642" alt="newsletter-5" src="https://github.com/user-attachments/assets/bf37e118-1a3a-45d0-b644-fb5a2c6bcbc4" />
 
 ### 3. Daily Major Earnings Digest
 
