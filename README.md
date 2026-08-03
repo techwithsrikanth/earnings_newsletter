@@ -110,6 +110,8 @@ Revenue: $16.13B
 EPS: $0.42 adjusted
 Guidance: Q3 revenue guided above public consensus.
 ```
+<img width="1306" height="831" alt="image" src="https://github.com/user-attachments/assets/76a7b1c7-0d08-421e-894e-35ba381beea9" />
+Now we can also search through all the stocks listed in the NYSE/NASDAQ exchanges and send a report to our mail once the report is published on their website
 
 Weekend behavior is different: on Saturday and Sunday the digest looks back over recent earnings, so users can still receive a useful weekend catch-up even when markets are closed.
 
