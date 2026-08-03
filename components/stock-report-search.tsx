@@ -12,6 +12,7 @@ export function StockReportSearch({ companies }: { companies: CompanyConfig[] })
   const [query, setQuery] = useState("");
   const [selectedStock, setSelectedStock] = useState<StockSearchResult | null>(null);
   const [suggestions, setSuggestions] = useState<StockSearchResult[]>(() => companies.slice(0, 8).map(companyToStock));
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [report, setReport] = useState<LatestCompanyReport | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [searchStatus, setSearchStatus] = useState<Status>("idle");
@@ -61,6 +62,7 @@ export function StockReportSearch({ companies }: { companies: CompanyConfig[] })
 
   async function loadReport(stock: StockSearchResult) {
     setSelectedStock(stock);
+    setSuggestionsOpen(false);
     setQuery(`${stock.name} (${stock.symbol})`);
     setReport(null);
     setMessage("");
@@ -115,7 +117,10 @@ export function StockReportSearch({ companies }: { companies: CompanyConfig[] })
           <input
             type="search"
             value={query}
+            onFocus={() => setSuggestionsOpen(true)}
+            onBlur={() => window.setTimeout(() => setSuggestionsOpen(false), 120)}
             onChange={(event) => {
+              setSuggestionsOpen(true);
               setQuery(event.target.value);
               setSelectedStock(null);
               setReport(null);
@@ -124,34 +129,37 @@ export function StockReportSearch({ companies }: { companies: CompanyConfig[] })
             placeholder="Search NASDAQ/NYSE by company or ticker, e.g. Apple, JPM, NVIDIA"
             className="h-14 w-full rounded-md border border-white/10 bg-ink/80 pl-12 pr-4 text-base text-white outline-none transition focus:border-mint"
           />
-          <div className="absolute z-20 mt-2 grid max-h-80 w-full gap-1 overflow-auto rounded-md border border-white/10 bg-[#0b181b] p-2 shadow-glow">
-            {searchStatus === "loading" ? (
-              <div className="flex items-center gap-2 px-3 py-2 text-sm text-white/50">
-                <Loader2 className="h-4 w-4 animate-spin text-mint" />
-                Searching listed stocks...
-              </div>
-            ) : null}
-            {suggestions.map((company) => (
-              <button
-                key={company.id}
-                type="button"
-                onClick={() => loadReport(company)}
-                className="grid grid-cols-[44px_1fr_auto] items-center gap-3 rounded-md px-3 py-2 text-left text-white/76 transition hover:bg-white/[0.06] hover:text-white"
-              >
-                <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-xs font-black text-ink">
-                  {company.logoMark}
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold">{company.name}</span>
-                  <span className="block text-xs text-white/45">{company.symbol} - {company.exchange}</span>
-                </span>
-                <ArrowRight className="h-4 w-4 text-mint" />
-              </button>
-            ))}
-            {searchStatus !== "loading" && suggestions.length === 0 ? (
-              <div className="px-3 py-2 text-sm text-white/50">No listed NASDAQ/NYSE stocks found.</div>
-            ) : null}
-          </div>
+          {suggestionsOpen ? (
+            <div className="absolute z-20 mt-2 grid max-h-80 w-full gap-1 overflow-auto rounded-md border border-white/10 bg-[#0b181b] p-2 shadow-glow">
+              {searchStatus === "loading" ? (
+                <div className="flex items-center gap-2 px-3 py-2 text-sm text-white/50">
+                  <Loader2 className="h-4 w-4 animate-spin text-mint" />
+                  Searching listed stocks...
+                </div>
+              ) : null}
+              {suggestions.map((company) => (
+                <button
+                  key={company.id}
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => loadReport(company)}
+                  className="grid grid-cols-[44px_1fr_auto] items-center gap-3 rounded-md px-3 py-2 text-left text-white/76 transition hover:bg-white/[0.06] hover:text-white"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-xs font-black text-ink">
+                    {company.logoMark}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold">{company.name}</span>
+                    <span className="block text-xs text-white/45">{company.symbol} - {company.exchange}</span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-mint" />
+                </button>
+              ))}
+              {searchStatus !== "loading" && suggestions.length === 0 ? (
+                <div className="px-3 py-2 text-sm text-white/50">No listed NASDAQ/NYSE stocks found.</div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         <div className="rounded-lg border border-white/10 bg-white/[0.04] p-4">
