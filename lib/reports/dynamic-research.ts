@@ -55,7 +55,15 @@ export async function researchLatestCompanyReport(companyId: string): Promise<La
     throw new ResearchRetryableError(`Unknown company id: ${companyId}`);
   }
 
+  return researchLatestCompanyReportForCompany(company);
+}
+
+export async function researchLatestCompanyReportForCompany(company: CompanyConfig): Promise<LatestCompanyReport> {
   try {
+    if (company.sector === "Market" && env.GEMINI_API_KEY) {
+      return latestReportSchema.parse(normalizeReport(await generateGroundedGeminiReport(company)));
+    }
+
     let documents;
     try {
       documents = await discoverEarningsDocuments(company);
@@ -110,14 +118,15 @@ export async function researchLatestCompanyReport(companyId: string): Promise<La
     return latestReportSchema.parse(normalizeReport(JSON.parse(content)));
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new ResearchRetryableError(`Research failed for ${companyId}: ${message}`);
+    throw new ResearchRetryableError(`Research failed for ${company.id}: ${message}`);
   }
 }
 
 async function generateGroundedGeminiReport(company: CompanyConfig) {
+  const today = new Date().toISOString().slice(0, 10);
   const prompt = `Use Google Search grounding to research the latest public earnings for ${company.name} (${company.ticker}).
 
-Use official Investor Relations, earnings release, SEC filing, presentation PDF, webcast/transcript where available. Prioritize the latest quarter reported as of July 24, 2026. Do not invent figures. If public consensus is not available from searched sources, write "Public consensus not found in searched public sources" and set result to "Unavailable".
+Use official Investor Relations, earnings release, SEC filing, presentation PDF, webcast/transcript where available. Prioritize the latest quarter reported as of ${today}. Do not invent figures. If public consensus is not available from searched sources, write "Public consensus not found in searched public sources" and set result to "Unavailable".
 
 Return ONLY JSON, no markdown. Match this exact shape:
 {
@@ -300,25 +309,46 @@ function geminiReportSchema() {
 
 function normalizeReport(value: unknown) {
   const input = isRecord(value) ? value : {};
+  const companyName = asText(input.company) || "Company";
 
   return {
     companyId: asText(input.companyId),
     ticker: asText(input.ticker),
-    company: asText(input.company),
+    company: companyName,
     latestStatus: asText(input.latestStatus),
     upcomingEarnings: asText(input.upcomingEarnings),
     investmentTakeaway: asText(input.investmentTakeaway),
-    beatMiss: normalizeBeatMiss(input.beatMiss),
+    beatMiss: withDefaultBeatMiss(normalizeBeatMiss(input.beatMiss)),
     guidance: asText(input.guidance),
     managementSentiment: normalizeSentiment(input.managementSentiment),
-    whatChanged: asStringArray(input.whatChanged),
-    trackedMentions: asStringArray(input.trackedMentions),
-    segments: normalizeSegments(input.segments),
-    analystQuestions: asStringArray(input.analystQuestions),
-    risks: asStringArray(input.risks),
-    opportunities: asStringArray(input.opportunities),
-    sourceLinks: normalizeSourceLinks(input.sourceLinks)
+    whatChanged: withDefaultStrings(asStringArray(input.whatChanged), "No quarter-over-quarter changes were found in searched public sources."),
+    trackedMentions: withDefaultStrings(asStringArray(input.trackedMentions), "No material tracked keyword mentions were found in searched public sources."),
+    segments: withDefaultSegments(normalizeSegments(input.segments), companyName),
+    analystQuestions: withDefaultStrings(asStringArray(input.analystQuestions), "Top analyst questions were not found in searched public sources."),
+    risks: withDefaultStrings(asStringArray(input.risks), "Specific risks were not found in searched public sources."),
+    opportunities: withDefaultStrings(asStringArray(input.opportunities), "Specific opportunities were not found in searched public sources."),
+    sourceLinks: withDefaultSourceLinks(normalizeSourceLinks(input.sourceLinks))
   };
+}
+
+function withDefaultBeatMiss(rows: ReturnType<typeof normalizeBeatMiss>) {
+  return rows.length >= 2 ? rows : [
+    ...rows,
+    { metric: "Revenue", actual: "Unavailable", consensus: "Public consensus not found in searched public sources", result: "Unavailable" as const },
+    { metric: "EPS", actual: "Unavailable", consensus: "Public consensus not found in searched public sources", result: "Unavailable" as const }
+  ].slice(0, 2);
+}
+
+function withDefaultStrings(items: string[], fallback: string) {
+  return items.length > 0 ? items : [fallback];
+}
+
+function withDefaultSegments(items: ReturnType<typeof normalizeSegments>, companyName: string) {
+  return items.length > 0 ? items : [{ segment: companyName, value: "Segment revenue breakdown not found in searched public sources." }];
+}
+
+function withDefaultSourceLinks(items: ReturnType<typeof normalizeSourceLinks>) {
+  return items.length > 0 ? items : [{ label: "SEC filings search", url: "https://www.sec.gov/search-filings" }];
 }
 
 function normalizeBeatMiss(value: unknown) {

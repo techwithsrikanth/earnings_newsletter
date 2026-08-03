@@ -1,6 +1,7 @@
 import { Activity, Clock, FileSearch, MailCheck, ShieldCheck, Sparkles } from "lucide-react";
 import { CompanyPicker } from "@/components/company-picker";
 import { EmailPreview } from "@/components/email-preview";
+import { StockReportSearch } from "@/components/stock-report-search";
 import { topCompanies } from "@/lib/company/top-companies";
 
 const logoStrip = topCompanies.slice(0, 14);
@@ -40,6 +41,19 @@ export default function Home() {
               {company.name}
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="border-b border-white/10 bg-[#081316] px-5 py-16">
+        <div className="mx-auto grid max-w-7xl gap-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="text-sm font-black uppercase tracking-[0.18em] text-mint/70">Research desk</p>
+            <h2 className="mt-3 text-4xl font-semibold leading-tight text-white">Search any covered stock before subscribing.</h2>
+            <p className="mt-4 text-lg leading-8 text-white/60">
+              Read the latest earnings snapshot in the browser, then send that exact report to your inbox when you want to keep it.
+            </p>
+          </div>
+          <StockReportSearch companies={topCompanies} />
         </div>
       </section>
 

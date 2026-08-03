@@ -1,5 +1,6 @@
 import { getCompanyById } from "../company/top-companies";
-import { researchLatestCompanyReport } from "./dynamic-research";
+import { researchLatestCompanyReport, researchLatestCompanyReportForCompany } from "./dynamic-research";
+import type { CompanyConfig } from "@/types/earnings";
 import type { LatestCompanyReport } from "./types";
 
 export const latestReportLibrary: Record<string, LatestCompanyReport> = {
@@ -571,6 +572,54 @@ export const latestReportLibrary: Record<string, LatestCompanyReport> = {
       { label: "Release", url: "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-First-Quarter-Fiscal-2027/default.aspx" },
       { label: "Webcast", url: "https://investor.nvidia.com/events-and-presentations/events-and-presentations/event-details/2026/NVIDIA-1st-Quarter-FY27-Financial-Results/default.aspx" }
     ]
+  },
+  stx: {
+    companyId: "stx",
+    ticker: "STX",
+    company: "Seagate Technology",
+    latestStatus: "Latest reported: fiscal Q4 and FY2026, reported July 28, 2026.",
+    upcomingEarnings: "Next quarterly earnings date not yet announced in the checked public materials.",
+    investmentTakeaway: "AI-generated opinion: Seagate is a direct AI infrastructure beneficiary, with the bull case now centered on durable nearline HDD demand, pricing power, and HAMR capacity execution.",
+    beatMiss: [
+      { metric: "Revenue", actual: "$3.63B", consensus: "About $3.5B", result: "Beat" },
+      { metric: "Adjusted EPS", actual: "$5.71", consensus: "About $5.10", result: "Beat" }
+    ],
+    guidance: "Raised/strong. Next-quarter revenue guided to about $4.1B +/- $100M and adjusted EPS to about $7.30 +/- $0.20, above public consensus cited in market coverage.",
+    managementSentiment: "Bullish",
+    whatChanged: [
+      "Revenue accelerated sharply year over year to about $3.63B.",
+      "Adjusted EPS materially beat public consensus.",
+      "AI-driven cloud and data-center storage demand remained the central growth driver.",
+      "Supply tightness and higher-capacity nearline HDD demand supported pricing and margin strength."
+    ],
+    trackedMentions: [
+      "AI was the dominant demand theme, tied to mass-capacity storage for cloud data centers.",
+      "Cloud data-center customers drove robust nearline demand.",
+      "HAMR/Mozaic roadmap remains important for capacity, density, and margin expansion.",
+      "Tariffs and crypto were not central themes in the checked public earnings coverage."
+    ],
+    segments: [
+      { segment: "Revenue", value: "$3.63B, up roughly 49% year over year in public coverage" },
+      { segment: "Adjusted EPS", value: "$5.71" },
+      { segment: "Fiscal 2026 revenue", value: "About $12.2B in public coverage" },
+      { segment: "Free cash flow", value: "About $3.1B for fiscal 2026 in public coverage" },
+      { segment: "Next-quarter revenue guide", value: "$4.1B +/- $100M" }
+    ],
+    analystQuestions: [
+      "How durable is AI-driven nearline HDD demand beyond the current supply shortage?",
+      "How much pricing power can Seagate retain as capacity expands?",
+      "What is the timeline for HAMR/Mozaic capacity qualification and ramp?",
+      "Are long-term supply agreements locking in demand through 2027-2029?",
+      "How should investors think about China-related competitive risk?"
+    ],
+    risks: ["AI infrastructure spending slowdown", "China competitive concerns", "HDD supply-cycle reversal", "HAMR execution risk", "Customer concentration"],
+    opportunities: ["AI data-center storage demand", "Nearline HDD pricing power", "HAMR/Mozaic density roadmap", "Long-term supply agreements", "Free cash flow expansion"],
+    sourceLinks: [
+      { label: "Investor relations", url: "https://investors.seagate.com" },
+      { label: "Q4 earnings notice", url: "https://investors.seagate.com/news/news-details/2026/Seagate-Technology-to-Report-Fiscal-Fourth-Quarter-and-Fiscal-Year-2026-Financial-Results-on-July-28-2026/default.aspx" },
+      { label: "MarketWatch coverage", url: "https://www.marketwatch.com/story/seagates-earnings-are-welcome-news-for-the-battered-ai-trade-92dfc30f" },
+      { label: "Investor's Business Daily coverage", url: "https://www.investors.com/news/technology/seagate-stock-stx-earnings-july-2026/" }
+    ]
   }
 };
 
@@ -586,6 +635,54 @@ export async function getLatestReportsForCompaniesWithResearch(companyIds: strin
   }
 
   return reports;
+}
+
+export async function getLatestReportForStock(input: {
+  companyId?: string;
+  symbol: string;
+  name: string;
+  exchange?: string;
+  irUrl?: string;
+}) {
+  const libraryReport = findLibraryReport(input.companyId, input.symbol);
+  if (libraryReport) {
+    return libraryReport;
+  }
+
+  const curatedCompany = findCuratedCompany(input.companyId, input.symbol);
+  if (curatedCompany) {
+    return latestReportLibrary[curatedCompany.id] ?? await researchLatestCompanyReport(curatedCompany.id);
+  }
+
+  const genericCompany: CompanyConfig = {
+    id: input.symbol.toLowerCase().replace(/[^a-z0-9.-]/g, "-"),
+    name: input.name,
+    ticker: input.symbol.toUpperCase(),
+    sector: "Market",
+    irUrl: input.irUrl ?? `https://www.sec.gov/edgar/search/#/q=${encodeURIComponent(input.symbol)}`,
+    logoMark: input.symbol.replace(/[^a-z]/gi, "").slice(0, 4).toUpperCase()
+  };
+
+  return researchLatestCompanyReportForCompany(genericCompany);
+}
+
+function findLibraryReport(companyId: string | undefined, symbol: string) {
+  if (companyId && latestReportLibrary[companyId]) {
+    return latestReportLibrary[companyId];
+  }
+
+  return Object.values(latestReportLibrary).find((report) => report.ticker.toUpperCase() === symbol.toUpperCase());
+}
+
+function findCuratedCompany(companyId: string | undefined, symbol: string) {
+  const byId = companyId ? getCompanyById(companyId) : undefined;
+  if (byId) {
+    return byId;
+  }
+
+  return Object.values(latestReportLibrary).find((report) => report.ticker.toUpperCase() === symbol.toUpperCase())
+    ? getCompanyById(Object.values(latestReportLibrary).find((report) => report.ticker.toUpperCase() === symbol.toUpperCase())?.companyId ?? "")
+    : undefined;
 }
 
 function buildCoveragePendingReport(companyId: string): LatestCompanyReport {

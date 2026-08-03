@@ -6,7 +6,8 @@ export type CompanySector =
   | "Energy"
   | "Industrial"
   | "Luxury"
-  | "International";
+  | "International"
+  | "Market";
 
 export type CompanyConfig = {
   id: string;
